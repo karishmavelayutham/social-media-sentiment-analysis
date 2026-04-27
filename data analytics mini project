@@ -1,0 +1,93 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from textblob import TextBlob
+from wordcloud import WordCloud
+
+try:
+  
+    data = pd.read_csv("sentiment_data.csv")
+    print("Dataset loaded from CSV file.\n")
+    texts = data['Text']
+except:
+    
+    print("CSV not found, using sample data.\n")
+    texts = [
+        "I love this product",
+        "Worst service ever",
+        "Very good experience",
+        "Not satisfied with the product",
+        "Amazing quality and design",
+        "Bad performance",
+        "Excellent support from team",
+        "Average product",
+        "I hate this",
+        "Very happy with this purchase",
+        "Poor quality",
+        "Good but can improve",
+        "Not bad",
+        "Worst product ever",
+        "Fantastic experience",
+        "Terrible service",
+        "Highly recommended",
+        "Not worth the money",
+        "Superb quality",
+        "Disappointed with the results"
+    ]
+
+df = pd.DataFrame(texts, columns=['Text'])
+
+def analyze_sentiment(text):
+    analysis = TextBlob(text)
+      polarity = analysis.sentiment.polarity
+
+    if polarity > 0:
+        return "Positive", polarity
+    elif polarity < 0:
+        return "Negative", polarity
+    else:
+        return "Neutral", polarity
+
+sentiments = []
+polarities = []
+for text in df['Text']:
+    sentiment, polarity = analyze_sentiment(text)
+    sentiments.append(sentiment)
+    polarities.append(polarity)
+df['Sentiment'] = sentiments
+df['Polarity'] = polarities
+
+print("Sentiment Analysis Results:\n")
+print(df)
+
+counts = df['Sentiment'].value_counts()
+print("\nSentiment Summary:\n")
+print(counts)
+positive = counts.get('Positive', 0)
+negative = counts.get('Negative', 0)
+neutral = counts.get('Neutral', 0)
+
+plt.figure()
+counts.plot(kind='bar')
+plt.title("Sentiment Analysis - Bar Chart")
+plt.xlabel("Sentiment")
+plt.ylabel("Count")
+plt.show()
+
+plt.figure()
+counts.plot(kind='pie', autopct='%1.1f%%')
+plt.title("Sentiment Distribution - Pie Chart")
+plt.ylabel("")
+plt.show()
+
+text_all = " ".join(df['Text'])
+wordcloud = WordCloud(width=800, height=400).generate(text_all)
+plt.figure()
+plt.imshow(wordcloud)
+plt.axis("off")
+plt.title("Word Cloud")
+plt.show()
+
+
+df.to_csv("output_results.csv", index=False)
+print("\nOutput saved as 'output_results.csv'")
